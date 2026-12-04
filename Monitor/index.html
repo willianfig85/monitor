@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123f70">
+  <meta name="description" content="Gerador de senhas por data da Nexxo Equipamentos.">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Nexxo Equipamentos | Gerador de Senhas</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #17324d;
+      background: linear-gradient(115deg, #f7fbff, #c9dcf5);
+    }
+    header {
+      background: #123f70;
+      color: white;
+      padding: 24px 16px;
+      text-align: center;
+      box-shadow: 0 3px 12px #17324d30;
+    }
+    .brand { font-size: 27px; font-weight: 800; letter-spacing: 2px; }
+    .brand span { color: #77c4ff; }
+    header p { margin: 7px 0 0; font-size: 14px; opacity: .9; }
+    main {
+      width: min(920px, calc(100% - 28px));
+      margin: 32px auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .panel {
+      background: #fff;
+      border-radius: 14px;
+      padding: 25px;
+      box-shadow: 0 8px 24px #17324d18;
+      border-top: 5px solid #1673bd;
+    }
+    .panel h2 { margin: 0 0 8px; font-size: 20px; color: #123f70; }
+    .description { margin: 0 0 22px; color: #61758a; font-size: 14px; line-height: 1.5; }
+    label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+    input[type="date"], input[readonly] {
+      width: 100%; padding: 13px 12px; border: 1px solid #cbd6e2;
+      border-radius: 8px; font-size: 16px; background: #f9fbfd; color: #17324d;
+    }
+    .result {
+      margin-top: 18px; padding: 15px; border-radius: 9px;
+      background: #edf5fc; border: 1px solid #d4e7f8;
+    }
+    .result small { display: block; color: #58718a; margin-bottom: 7px; }
+    .password {
+      font-size: clamp(25px, 5vw, 34px); font-weight: 800;
+      letter-spacing: 2px; color: #123f70; overflow-wrap: anywhere;
+    }
+    button {
+      width: 100%; margin-top: 15px; padding: 14px 18px;
+      border: 0; border-radius: 30px; background: #1673bd;
+      color: white; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    button:hover { background: #0d568f; }
+    button:active { transform: scale(.99); }
+    .date-label { color: #61758a; font-size: 13px; margin-top: 9px; }
+    .clock { text-align: center; color: #35536f; margin: 6px 0 28px; font-weight: 700; }
+    footer { text-align: center; color: #6a7f93; font-size: 12px; padding: 10px 15px 25px; }
+    @media (max-width: 650px) {
+      main { grid-template-columns: 1fr; margin: 20px auto; }
+      .panel { padding: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">NEXXO <span>EQUIPAMENTOS</span></div>
+    <p>Gerador de senhas por data</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Senha de hoje</h2>
+      <p class="description">Gere a senha correspondente à data atual deste computador.</p>
+      <label for="senhaHoje">Senha gerada</label>
+      <input id="senhaHoje" type="text" readonly placeholder="Clique em GERAR">
+      <button type="button" id="gerarHoje">GERAR SENHA DE HOJE</button>
+      <div class="date-label" id="dataHoje"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Senhas de datas anteriores</h2>
+      <p class="description">Selecione uma data para consultar a senha correspondente.</p>
+      <label for="dataAnterior">Data desejada</label>
+      <input id="dataAnterior" type="date">
+      <button type="button" id="gerarAnterior">GERAR SENHA</button>
+      <div class="result" id="resultadoAnterior" hidden aria-live="polite">
+        <small id="dataResultado"></small>
+        <div class="password" id="senhaAnterior"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="clock" id="relogio"></div>
+  <footer>Nexxo Equipamentos Ltda.</footer>
+
+  <script>
+    // Regra original: converte cada parcela para hexadecimal.
+    function gerarSenhaPorData(dia, mes, ano) {
+      const anoDoisDigitos = ano % 100;
+      const pDia = dia * 8;
+      const pMes = mes * 21;
+      const pAno = anoDoisDigitos * 2;
+
+      const hexDia = pDia.toString(16).toUpperCase();
+      const hexMes = pMes.toString(16).toUpperCase();
+      const hexAno = pAno.toString(16).toUpperCase();
+
+      if (dia % 2 !== 0) {
+        return hexDia + hexMes + hexAno;
+      }
+      return hexMes + hexAno + hexDia;
+    }
+
+    function dataLocalISO(data) {
+      const ano = data.getFullYear();
+      const mes = String(data.getMonth() + 1).padStart(2, '0');
+      const dia = String(data.getDate()).padStart(2, '0');
+      return `${ano}-${mes}-${dia}`;
+    }
+
+    function lerDataISO(valor) {
+      const partes = valor.split('-').map(Number);
+      return { ano: partes[0], mes: partes[1], dia: partes[2] };
+    }
+
+    function formatarData(dia, mes, ano) {
+      return `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`;
+    }
+
+    function gerarHoje() {
+      const agora = new Date();
+      const dia = agora.getDate();
+      const mes = agora.getMonth() + 1;
+      const ano = agora.getFullYear();
+      document.getElementById('senhaHoje').value = gerarSenhaPorData(dia, mes, ano);
+      document.getElementById('dataHoje').textContent = 'Data: ' + formatarData(dia, mes, ano);
+    }
+
+    document.getElementById('gerarHoje').addEventListener('click', gerarHoje);
+    document.getElementById('gerarAnterior').addEventListener('click', () => {
+      const valor = document.getElementById('dataAnterior').value;
+      if (!valor) {
+        alert('Selecione uma data.');
+        return;
+      }
+      const { dia, mes, ano } = lerDataISO(valor);
+      document.getElementById('senhaAnterior').textContent = gerarSenhaPorData(dia, mes, ano);
+      document.getElementById('dataResultado').textContent = 'Senha para ' + formatarData(dia, mes, ano);
+      document.getElementById('resultadoAnterior').hidden = false;
+    });
+
+    function atualizarRelogio() {
+      const agora = new Date();
+      const data = formatarData(agora.getDate(), agora.getMonth() + 1, agora.getFullYear());
+      const hora = [agora.getHours(), agora.getMinutes(), agora.getSeconds()]
+        .map(n => String(n).padStart(2, '0')).join(':');
+      document.getElementById('relogio').textContent = data + ' - ' + hora;
+    }
+
+    const hoje = new Date();
+    document.getElementById('dataAnterior').value = dataLocalISO(hoje);
+    gerarHoje();
+    atualizarRelogio();
+    setInterval(atualizarRelogio, 1000);
+  </script>
+</body>
+</html>
